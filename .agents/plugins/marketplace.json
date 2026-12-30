@@ -1,0 +1,10 @@
+{
+  "name": "session-relay-local",
+  "plugins": [
+    {
+      "name": "session-relay",
+      "source": {"source": "local", "path": "./"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "com.github.cxyqiyue.session-relay",
+  "name": "Session Relay",
+  "version": "0.1.0",
+  "description": "Validate local handoffs and resume work using supported client workflows.",
+  "skills": [{"path": "skills/session-relay"}]
+}
