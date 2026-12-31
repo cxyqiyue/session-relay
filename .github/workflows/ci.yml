@@ -16,7 +16,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python }}
-      - run: python tests/run_offline.py
+      - name: Run offline tests and retain a bounded failure annotation
+        shell: python
+        run: |
+          import subprocess, sys
+          result = subprocess.run([sys.executable, 'tests/run_offline.py'],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, encoding='utf-8', errors='replace')
+          print(result.stdout, end='', flush=True)
+          if result.returncode:
+              summary = '\n'.join(result.stdout.splitlines()[-80:])[-12000:]
+              summary = summary.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error title=Offline test failure::' + summary, flush=True)
+          sys.exit(result.returncode)
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./tests/test_windows_ui.ps1

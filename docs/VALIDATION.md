@@ -7,6 +7,10 @@
 - status --current 为 version=0.2.20、workspace_routes_to_project=true、counter=null、effective_steps=0、observed_events=[]；没有合成事件，没有将无事件技能通道描述为第 95 步或 hooks 自动触发通过。
 - 发布前只读远端核对：origin/main=ad6448953c6e4239948a4fb56492ad633aa29538；本地和远端无 v0.2.20 标签，公开 Release API 返回 404。正式推送、Actions、Release 和真实双通道下载将在下列后续记录中按实际结果补充。
 
+- 独立候选和真实索引的 preflight --history、cached diff --check 均通过；全部冻结入包源码与两包内容一致，固定资产散列通过。首个 commit 因缺少本机作者配置中止，随后仅在命令范围沿用上一提交的公开 noreply 作者，未改全局配置。生产提交 f6d22ab4af6d422568331d1633fcebb8c85889ce 已普通推送并核对远端 main；v0.2.20 注解标签已推送，标签对象为 7c7caab4cedbe097f38e8e125daedc341335c111，解引用等于该发布提交。
+- 真实 main verify 运行 52955824942 失败，Windows/Python 3.13 的 python tests/run_offline.py 退出 1；Linux/Python 3.10、3.13 通过，Windows/3.10 被 fail-fast 取消。标签 release 运行 52955907377 也已返回 failure，Windows/3.13 在同一步失败。公开日志 API 返回 403，唯一失败注释为 Process completed with exit code 1.，没有取得具体异常。仅作只读查询，没有重发交接、重跑发布或移动标签。
+- 为取得可读失败证据，审查后仅在后续 main CI 加入有界且转义的失败注释，保留原 runner、矩阵及失败退出码；待真实运行结果定位。固定 Release 尚未验收，四项资产及 github/gh-proxy 实际下载未通过。
+
 ## P63 首代 UI 确认、正式领取与发布准备（2026-12-31）
 
 - 原提示指定项目、唯一文件和规范化摘要一致；实际 0.2.20 缓存的 validate 通过，正式 resume 返回 claimed、current_session_bound=true、hook_event_recorded=false。P62 正式结果 formal_cli_exit=0、status=sent-observed；唯一对应 UI 收据为 sent-observed、send_confirmation=rendered-pinned-prompt、manual_send_required=false，model-and-reasoning、permissions、other-composer-controls 已核对。相同摘要的当前 transfer.phase=claimed、mode=cooperative，source_ended=false、drain_verified=false。首代发送观察与目标领取分别核实，不改写 P61 或更早收据。
