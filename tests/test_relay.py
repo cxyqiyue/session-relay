@@ -302,9 +302,17 @@ class PublicationTests(Project):
         spec = importlib.util.spec_from_file_location("package", ROOT / "scripts/package.py")
         package = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(package)
+        original_info = zipfile.ZipInfo
+        class OtherHostInfo(original_info):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.create_system = 3 if sys.platform == "win32" else 0
         for surface in ("portable", "codex-local"):
             path = package.build(surface, self.project)
-            self.assertEqual(path.read_bytes(), package.build(surface, self.project).read_bytes())
+            expected = path.read_bytes()
+            with mock.patch.object(zipfile, "ZipInfo", OtherHostInfo), \
+                    mock.patch.object(zipfile.zlib, "compressobj", side_effect=AssertionError("Compressor used")):
+                self.assertEqual(expected, package.build(surface, self.project).read_bytes())
             with zipfile.ZipFile(path) as archive:
                 self.assertFalse(any(preflight.forbidden(n) for n in archive.namelist()))
                 self.assertEqual("hooks/hooks.json" in archive.namelist(), surface == "codex-local")

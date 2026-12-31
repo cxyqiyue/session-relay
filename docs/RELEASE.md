@@ -1,12 +1,14 @@
-# 0.2.21 固定版本发布步骤
+# 0.2.22 固定版本发布步骤
 
-本页供维护者发布已冻结的 0.2.21。用户安装流程见 [安装教程](INSTALLATION.md)，本地与实机结果见 [验证记录](VALIDATION.md)。本页和固定清单不进入插件 ZIP。
+本页供维护者发布已冻结的 0.2.22。用户安装流程见 [安装教程](INSTALLATION.md)，本地与实机结果见 [验证记录](VALIDATION.md)。本页和固定清单不进入插件 ZIP。
 
 ## 发布前条件
 
 连续两代真实开发任务必须分别有正式入口的 sent-observed 收据和目标正式 resume 的 claimed 结果。确认类别见 send_confirmation；当前无真实 hooks 事件，不能将这一通道描述为 hooks 或阈值事件自动触发验收。离线测试、注册来源、安装信任和目标领取分别报告。
 
-0.2.21 生产代码及包内文件已冻结。[固定资产清单](releases/v0.2.21.sha256) 来自已核对的受测包。更改任何包内文件须准备新版本；不要覆盖既有 dist、来源或缓存。只修改本页、验证记录或发布工作流时，无需重建旧包。
+0.2.22 生产代码及包内文件已冻结。[固定资产清单](releases/v0.2.22.sha256) 来自已核对的受测包。更改任何包内文件须准备新版本；不要覆盖既有 dist、来源或缓存。只修改本页、验证记录或发布工作流时，无需重建旧包。
+
+0.2.21 的四组合测试已通过，但发布在固定资产校验失败，没有创建 Release。保留其标签和清单，不移动或覆盖。0.2.22 使用无压缩 ZIP、固定宿主和版本字段，避免平台默认元数据和压缩器差异。main CI 及 release 的四个验证组合均构建两包并核对同一份固定清单；发布门禁继续同时核对生成清单与固定清单。
 
 ## 提交与核对远端
 
@@ -28,12 +30,12 @@ git ls-remote origin refs/heads/main
 
 ## 固定标签和工作流
 
-确认普通推送成功，检查本地及远端均不存在 v0.2.21 标签后执行：
+确认普通推送成功，检查本地及远端均不存在 v0.2.22 标签后执行：
 
 ~~~text
-git tag -a v0.2.21 -m "Session Relay 0.2.21"
-git push origin refs/tags/v0.2.21
-git ls-remote origin refs/tags/v0.2.21 refs/tags/v0.2.21^{}
+git tag -a v0.2.22 -m "Session Relay 0.2.22"
+git push origin refs/tags/v0.2.22
+git ls-remote origin refs/tags/v0.2.22 refs/tags/v0.2.22^{}
 ~~~
 
 注解标签的解引用提交必须等于已核对的远端 main。已有标签或 Release 不移动、不覆盖、不删除；失败时保留证据，先判断已执行到哪一步。
@@ -46,8 +48,8 @@ release.yml 的 verify 在 Windows/Linux 与 Python 3.10/3.13 运行断网检查
 
 Release 必须恰有以下四个预期资产，且能由公开渠道下载：
 
-- session-relay-0.2.21-portable.zip
-- session-relay-0.2.21-codex-local.zip
+- session-relay-0.2.22-portable.zip
+- session-relay-0.2.22-codex-local.zip
 - install_online.py
 - SHA256SUMS
 

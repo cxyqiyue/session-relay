@@ -13,7 +13,7 @@ import urllib.request
 from urllib.parse import urlparse
 import zipfile
 
-VERSION = "0.2.21"
+VERSION = "0.2.22"
 REPOSITORY = "cxyqiyue/session-relay"
 MAX_ARCHIVE = 16 * 1024 * 1024
 MAX_FILE = 2 * 1024 * 1024

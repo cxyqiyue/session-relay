@@ -33,5 +33,15 @@ jobs:
         shell: pwsh
         run: ./tests/test_windows_ui.ps1
       - run: python scripts/relay.py preflight --history
-      - run: python scripts/package.py --surface portable
-      - run: python scripts/package.py --surface codex-local
+      - run: python scripts/package.py --surface portable --output dist/release
+      - run: python scripts/package.py --surface codex-local --output dist/release
+      - name: Check frozen release assets across platforms
+        shell: python
+        run: |
+          import hashlib, sys
+          from pathlib import Path
+          sys.path.insert(0, 'src')
+          from session_relay import __version__
+          for row in Path(f'docs/releases/v{__version__}.sha256').read_text(encoding='utf-8').splitlines():
+              expected, name = row.split('  ')
+              assert hashlib.sha256((Path('dist/release') / name).read_bytes()).hexdigest() == expected, name

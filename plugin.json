@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "session-relay",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "homepage": "https://blog.qyfy.kdns.fr",
   "repository": "https://github.com/cxyqiyue/session-relay",
   "author": {

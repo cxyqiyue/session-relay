@@ -1,11 +1,22 @@
 # 本地验证记录
 
+## P66 跨平台资产诊断与 0.2.22（2026-12-31）
+
+- 指定原摘要校验、实际 0.2.20 缓存正式 resume 成功：claimed、current_session_bound=true、hook_event_recorded=false。P65 正式结果和唯一同摘要 UI 收据均 sent-observed、rendered-pinned-prompt，三个可见设置类别已核对；当前 transfer.phase=claimed，source_ended=false、drain_verified=false。没有重发或合成事件。
+- 公开 Actions：v0.2.21 标签 verify 52959320157 四组合全部 success；release 52959320113 的四个 verify 全部 success，publish 在 Check assets 失败，Publish verified assets 和 verify-download 跳过。公开 Release API 返回 404；公开 job 日志返回 403，注释仅 Process completed with exit code 1.，未取得线上逐文件散列输出。
+- 两个冻结 ZIP 的 create_system 均为 0。保持全部成员内容不变，仅改为 Unix 值 3，portable 的 SHA256 变为 883a33a431545eff26c919f2cddfc39ac60eec5ec5a7076dd048ccd5765d21a1，codex-local 变为 15d55a75c8a88c4325eaf22e5436041d27ba1cd05bc2319fd61c5609c611d16b；原产物未改。本机 Python 3.15.3、zlib 1.3.1.zlib-ng，旧测试只覆盖同一构建环境内重复构建。0.2.22 的验证和线上结果按实际完成后补充。
+- 0.2.22 本机完整断网回归：PYTHONUTF8=0、PYTHONIOENCODING=cp1252 下 173 项全部通过（132.580 秒）；PowerShell 离线替身 52 项通过，没有访问真实窗口。重复构建模拟相反宿主 ZIP 默认元数据并禁止压缩器调用，随后两包解压运行和严格清单均通过。portable 为 150626 字节、SHA256 5af7c6a2cfe63538982b3d8c317b551b7c42bb26d343d3d3ea55abc2605e9c98；codex-local 为 155511 字节、SHA256 d770e5d82b3c398611ce8d357717a346b4bd7f28ba2c7933884c94d91ac39ebf；单文件安装器 13224 字节、SHA256 47ef75c9da306e9d782c8481bb50c3316095bb8ed6ad17624ff296f0e85827e5。固定清单为 docs/releases/v0.2.22.sha256。
+- 精确 17 路径独立候选的 cached diff --check、preflight --history 通过，真实索引保持空；0.2.20、0.2.21 冻结资产复核均通过。两个工作流的新增 Python 散列步骤语法检查通过；真实四组合跨平台散列验收仍待推送后运行。
+- 从独立索引导出的完整源码在 UTF-8 环境运行 173 项断网测试全部通过（127.873 秒）。从该导出构建的两包、单文件安装器和 SHA256SUMS 与冻结产物逐字节相同；portable、codex-local 分别隔离安装并通过 22、23 文件严格清单。真实索引未被独立检查改变。
+
 ## P65 Windows 编码修复与 0.2.21 候选（2026-12-31）
 
 - 指定摘要 validate 和 0.2.20 正式 resume 均通过，返回 claimed、current_session_bound=true、hook_event_recorded=false。P64 对应唯一 UI 收据 sent-observed、manual_send_required=false、rendered-pinned-prompt，三个可见设置类别通过；本代状态已 claimed，没有伪造 hooks 或终止证明。
 - 真实 verify 52956503441 失败注释定位到 Windows/Python 3.13 的 cp1252 中文输出异常，以及重解析点替身缺少 st_mode。本机 Python 3.15 在 PYTHONUTF8=0、PYTHONIOENCODING=cp1252 下完整断网基线运行 173 项，5 项失败；独立安装器帮助完整 traceback 确认为 UnicodeEncodeError。
 - 审查后修复 CLI 与独立安装器的 UTF-8 标准流，测试显式 UTF-8 解码并强制旧编码复现，补齐重解析点替身。相同 cp1252 条件 173 项全部通过（148.491 秒），UTF-8 条件 173 项全部通过（148.596 秒）；PowerShell 离线检查 52 项通过。替身未访问真实 Desktop。
 - 新版本 0.2.21 构建于独立目录，两种 ZIP 和单文件安装器散列已核对并固定到 docs/releases/v0.2.21.sha256。0.2.20 三个冻结资产散列未变；来源、缓存及既有标签未改。候选索引 cached diff --check、preflight --history 通过，无交接、状态或私有诊断入索引。真实远端 CI、发布和两通道下载待后续实际结果。
+
+- 后续线上结果：普通推送 3ac623e3ba6069627de4fa1149cfcf96c182062e 已核对远端 main。真实 verify 52959064579 四组合全部 success。v0.2.21 标签对象 df094939b31029039279192bf51e6355f511db04，解引用等于该受测提交；release 52959320113、标签 verify 52959320157 最后仍 in_progress。四资产及双通道下载尚未验收。
 
 ## P64 连续两代 UI 确认与正式领取（2026-12-31）
 

@@ -106,10 +106,14 @@ def build(surface, output):
     descriptor, temporary = tempfile.mkstemp(dir=output, suffix=".zip")
     os.close(descriptor)
     try:
-        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        # Store bytes verbatim: zlib implementations need not emit identical streams.
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED) as archive:
             for name, data in sorted(content.items()):
                 info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
+                info.create_system = 3
+                info.create_version = 20
+                info.extract_version = 20
+                info.compress_type = zipfile.ZIP_STORED
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, data)
         os.replace(temporary, target)

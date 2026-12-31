@@ -1,6 +1,6 @@
 # Codex Desktop 从零安装与使用
 
-本教程适用于会话交接 0.2.21 候选。当前版本尚未正式发布时使用源码构建路线；Release 创建并核验后才可使用单文件下载路线。运行只需 Python 3.10+ 标准库。Windows 支持 UI 自动发送；macOS 使用校验和预填草稿。只支持 Codex Desktop。
+本教程适用于会话交接 0.2.22。先确认准确版本的 Release 和资产存在，再使用单文件下载路线；尚未发布时使用源码构建路线。运行只需 Python 3.10+ 标准库。Windows 支持 UI 自动发送；macOS 使用校验和预填草稿。只支持 Codex Desktop。
 
 ## 1. 准备机器与目录
 
@@ -21,9 +21,9 @@ python -c "import sys; assert sys.version_info >= (3,10); print('Python ready')"
 
 ~~~powershell
 python scripts/package.py --surface codex-local --output dist/review
-Get-FileHash -Algorithm SHA256 -LiteralPath dist/review/session-relay-0.2.21-codex-local.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath dist/review/session-relay-0.2.22-codex-local.zip
 Get-Content -LiteralPath dist/review/SHA256SUMS
-Expand-Archive -LiteralPath dist/review/session-relay-0.2.21-codex-local.zip -DestinationPath dist/review/unpacked
+Expand-Archive -LiteralPath dist/review/session-relay-0.2.22-codex-local.zip -DestinationPath dist/review/unpacked
 python dist/review/unpacked/scripts/relay.py verify --bundle dist/review/unpacked
 python dist/review/unpacked/scripts/install.py --bundle dist/review/unpacked --workspace C:/work --open
 ~~~
@@ -32,11 +32,11 @@ python dist/review/unpacked/scripts/install.py --bundle dist/review/unpacked --w
 
 ## 2B. 正式 Release 后，单文件安装
 
-在 cxyqiyue/session-relay 仓库的 Releases 中选择准确标签 v0.2.21，先确认该 Release 和资产真实存在。从同一可信 Release 取得 install_online.py 和 SHA256SUMS，先核对脚本 SHA256 后执行。缺少标签时回到 2A，不使用猜测的下载地址。
+在 cxyqiyue/session-relay 仓库的 Releases 中选择准确标签 v0.2.22，先确认该 Release 和资产真实存在。从同一可信 Release 取得 install_online.py 和 SHA256SUMS，先核对脚本 SHA256 后执行。缺少标签时回到 2A，不使用猜测的下载地址。
 
 ~~~powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath ./install_online.py
-python install_online.py --source github --version 0.2.21 --workspace C:/work
+python install_online.py --source github --version 0.2.22 --workspace C:/work
 ~~~
 
 需要明确选用 gh-proxy.com 时，将 --source github 换为 --source gh-proxy。省略 --source 会交互选择。失败不会自动切换通道；第三方代理能接触下载内容。脚本仅下载固定 Release 及校验清单，检查重定向、大小、版本、ZIP 安全和完整清单后再调用本地注册器；--no-open 只准备文件。校验值不能替代可信下载来源。
@@ -51,7 +51,7 @@ python install_online.py --source github --version 0.2.21 --workspace C:/work
 
 注册器返回 local-marketplace-ready-client-install-and-trust-required 仅表示来源就绪。--open 会打开该工作区精确市场的官方插件详情。若没有打开，在 Codex 的「插件」中进入本地市场 session-relay-local，选择「会话交接」。
 
-核对开发者 cxyqiyue、版本 0.2.21 和来源，再使用客户端的安装或更新操作。增强包含八类本地事件命令，审阅命令及调用脚本，按客户端正常流程信任。命令和脚本升级后可能需要重新审阅。工具不代替用户安装、启用、改 trust、执行策略或客户端配置。
+核对开发者 cxyqiyue、版本 0.2.22 和来源，再使用客户端的安装或更新操作。增强包含八类本地事件命令，审阅命令及调用脚本，按客户端正常流程信任。命令和脚本升级后可能需要重新审阅。工具不代替用户安装、启用、改 trust、执行策略或客户端配置。
 
 回到「已安装」核对版本。若详情仍旧，不要反复卸载：先核对精确市场和实际缓存，已知旧测试工作区可能提供同标识。源码内 scripts/review_desktop.py 可只读比较指定市场与缓存；不会自动搜索项目或读取私有客户端数据库。只有新版正常来源可用且工作已保存时，才考虑通过客户端正常卸载重装。
 
@@ -60,9 +60,9 @@ python install_online.py --source github --version 0.2.21 --workspace C:/work
 以下使用注册器创建的版本目录；若实际市场名或路径不同，以返回和清单为准。在 Codex 的当前任务内运行：
 
 ~~~powershell
-python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/relay.py --project C:/work/my-project configure --desktop-workspace C:/work --step-limit 95 --auto-open on --auto-send on
-python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/relay.py --project C:/work/my-project configure --bind-current
-python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/relay.py --project C:/work/my-project status --current
+python C:/work/.session-relay/plugins/session-relay-0.2.22-codex-local/scripts/relay.py --project C:/work/my-project configure --desktop-workspace C:/work --step-limit 95 --auto-open on --auto-send on
+python C:/work/.session-relay/plugins/session-relay-0.2.22-codex-local/scripts/relay.py --project C:/work/my-project configure --bind-current
+python C:/work/.session-relay/plugins/session-relay-0.2.22-codex-local/scripts/relay.py --project C:/work/my-project status --current
 ~~~
 
 绑定命令必须单独执行，依赖宿主的 CODEX_THREAD_ID；普通外部终端缺少该值会拒绝。不要自己构造身份。安装位置不自动选择交接项目。已有绑定不能换到其他项目，已封存或待领取时不得删除状态绕过。将 HANDOFF.md 和 .session-relay/ 加入目标项目忽略规则，交接正文不要写密钥或聊天记录。
@@ -71,7 +71,7 @@ python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/r
 
 ## 5. 确认真实事件与交接
 
-在同一 Codex 任务中正常完成一次本地工具操作，然后再次执行 status --current。检查 version=0.2.21、workspace_routes_to_project=true、observed_events 中实际收到的事件，以及 effective_steps 的增长。counter.steps 是项目计数，workspace_contribution 是同一身份可核实的父工作区补计，effective_steps 已合计两者，不再相加。没有事件记录时不能宣称 hooks 已加载；检查本地执行模式、版本、工作区和信任提示。不要向真实 hook 注入假事件验收。
+在同一 Codex 任务中正常完成一次本地工具操作，然后再次执行 status --current。检查 version=0.2.22、workspace_routes_to_project=true、observed_events 中实际收到的事件，以及 effective_steps 的增长。counter.steps 是项目计数，workspace_contribution 是同一身份可核实的父工作区补计，effective_steps 已合计两者，不再相加。没有事件记录时不能宣称 hooks 已加载；检查本地执行模式、版本、工作区和信任提示。不要向真实 hook 注入假事件验收。
 
 达到阈值后，助手收尾最小改动并写真实五节 HANDOFF.md，校验后按技能执行 desktop --open --automatic，无需等待 Stop。正常 Stop 也可核验更新文件后调用相同入口。只有通过校验且偏好开启才封存源并尝试一次发送，已有预留不会重发。Windows 须保持唯一 Codex 窗口、界面可访问且源无未发送草稿。它核对完整接续提示和可见设置，再调用 Send。发送后旧会话结束项目任务，新会话按技能自动执行 resume 命令领取当前代际，正常 UserPromptSubmit 可提前完成相同事务，再校验摘要、完整阅读交接与关键文件。
 
@@ -110,4 +110,4 @@ python PLUGIN_DIR/scripts/relay.py --project TARGET_PROJECT configure --auto-ope
 
 卸载先在客户端停用插件，再按需移走已确认不用的版本目录和市场条目。保留真实 HANDOFF.md、派发收据和封存状态供核对。插件不会关闭或杀死后台任务，交接前请让助手收尾已知项目任务。
 
-0.2.21 的自动接续允许正式 resume 命令直接校验原提示并唯一领取，不要求 UserPromptSubmit 已投递。命令参数、宿主身份要求及无事件时的自动发送流程见包内会话交接技能；不要伪造事件或修改阈值。旧严格状态仍按原语义校验。
+0.2.22 的自动接续允许正式 resume 命令直接校验原提示并唯一领取，不要求 UserPromptSubmit 已投递。命令参数、宿主身份要求及无事件时的自动发送流程见包内会话交接技能；不要伪造事件或修改阈值。旧严格状态仍按原语义校验。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "session-relay"
-version = "0.2.21"
+version = "0.2.22"
 authors = [{name = "cxyqiyue"}]
 description = "在本地校验项目交接文件，可选用桌面客户端的事件提醒"
 requires-python = ">=3.10"
