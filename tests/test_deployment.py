@@ -53,12 +53,12 @@ class DeploymentTests(unittest.TestCase):
             target = self.root / ("space & 中文-" + surface)
             result = subprocess.run([sys.executable, str(bundle / "scripts/install.py"),
                                      "--bundle", str(bundle), "--destination", str(target)],
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout)["status"], "files-installed-client-activation-required")
             self.assertEqual(integrity.verify(target)["surface"], surface)
             check = subprocess.run([sys.executable, str(target / "scripts/relay.py"),
-                                    "verify", "--bundle", str(target)], capture_output=True, text=True)
+                                    "verify", "--bundle", str(target)], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(check.returncode, 0, check.stderr)
             self.assertFalse(list(target.rglob("__pycache__")))
             with self.assertRaises(core.RelayError):
@@ -90,7 +90,7 @@ class DeploymentTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT / "scripts/review_desktop.py"),
                                  "--project", str(project), "--cache-root", str(cache)],
                                 env={**os.environ, "CODEX_THREAD_ID": "review-fixture"},
-                                capture_output=True, text=True)
+                                capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, expected, result.stderr)
         for private in (str(self.root), self.root.as_posix(), "review-fixture", core.digest("review-fixture"),
                         "private content"):
@@ -283,7 +283,7 @@ class DeploymentTests(unittest.TestCase):
         def review():
             result = subprocess.run([sys.executable, str(ROOT / "scripts/review_desktop.py"),
                                      "--marketplace-root", str(self.root), "--cache-root", str(cache)],
-                                    capture_output=True, text=True, check=True)
+                                    capture_output=True, text=True, encoding="utf-8", check=True)
             self.assertNotIn("private content", result.stdout + result.stderr)
             self.assertNotIn(str(self.root), result.stdout + result.stderr)
             return json.loads(result.stdout)
@@ -341,7 +341,7 @@ class DeploymentTests(unittest.TestCase):
             for root in roots:
                 cmd.extend(["--also-check-root", str(root)])
             before = {p: p.stat().st_mtime_ns for p in self.root.rglob("*")}
-            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=True)
             self.assertEqual(before, {p: p.stat().st_mtime_ns for p in self.root.rglob("*")})
             for private in (str(self.root), self.root.as_posix(), "private content"):
                 self.assertNotIn(private, result.stdout + result.stderr)
@@ -507,7 +507,7 @@ class DeploymentTests(unittest.TestCase):
         workspace.mkdir()
         result = subprocess.run([sys.executable, str(bundle / "scripts/install.py"),
                                  "--bundle", str(bundle), "--workspace", str(workspace)],
-                                capture_output=True, text=True)
+                                capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["status"], "local-marketplace-ready-client-install-and-trust-required")
         self.assertFalse((workspace / ".session-relay/config.json").exists())
@@ -673,7 +673,7 @@ class DeploymentTests(unittest.TestCase):
                 environment["CLAUDE_PLUGIN_ROOT"] = str(bundle)
                 environment["PLUGIN_ROOT"] = str(self.root / "nonexistent-fallback")
             payload = {"hook_event_name": "PreToolUse", "session_id": "root-fixture", "cwd": str(self.root)}
-            result = subprocess.run(arguments, input=json.dumps(payload), env=environment, capture_output=True, text=True)
+            result = subprocess.run(arguments, input=json.dumps(payload), env=environment, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout), {})
             self.assertEqual(result.stderr, "")
@@ -707,6 +707,6 @@ class OfflineBoundaryTests(unittest.TestCase):
         checks = ("import socket; socket.socket()",
                   "import subprocess; subprocess.run(['codex', '--version'])")
         for code in checks:
-            result = subprocess.run([sys.executable, "-c", code], env=environment, capture_output=True, text=True)
+            result = subprocess.run([sys.executable, "-c", code], env=environment, capture_output=True, text=True, encoding="utf-8")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Offline test guard blocked", result.stderr)

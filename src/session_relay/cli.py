@@ -17,6 +17,11 @@ class ChineseParser(argparse.ArgumentParser):
 
 
 def main(argv=None):
+    # Hooks and commands exchange UTF-8 even when Windows pipes use an ANSI code page.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8")
     parser = ChineseParser(description=__doc__)
     parser.add_argument("--version", action="version", version=__version__, help="显示版本号")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="指定已有的项目根目录")

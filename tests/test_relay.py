@@ -263,7 +263,7 @@ class HookTests(Project):
 
     def test_malformed_hook_fails_open(self):
         result = subprocess.run([sys.executable, str(ROOT / "scripts/relay.py"), "hook"],
-                                input="private-invalid-json", capture_output=True, text=True)
+                                input="private-invalid-json", capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0)
         self.assertEqual(json.loads(result.stdout), {})
         self.assertNotIn("private-invalid-json", result.stderr)
@@ -356,7 +356,7 @@ class PublicationTests(Project):
                 extracted = self.project / surface
                 archive.extractall(extracted)
             result = subprocess.run([sys.executable, str(extracted / "scripts/relay.py"), "--version"],
-                                    cwd=extracted, capture_output=True, text=True)
+                                    cwd=extracted, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), __version__)
             self.assertEqual(integrity.verify(extracted)["version"], __version__)
@@ -372,7 +372,7 @@ class PublicationTests(Project):
                 environment = os.environ.copy()
                 environment["PLUGIN_ROOT"] = str(extracted)
                 environment["CLAUDE_PLUGIN_ROOT"] = str(extracted)
-                result = subprocess.run(arguments, env=environment, input="{}", capture_output=True, text=True)
+                result = subprocess.run(arguments, env=environment, input="{}", capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(json.loads(result.stdout), {})
 
@@ -458,7 +458,7 @@ class ProductionTests(Project):
                   "text=Path(sys.argv[1]).read_bytes().decode('utf-8-sig').replace('\\r\\n','\\n'); "
                   "print(hashlib.sha256(text.encode('utf-8')).hexdigest())")
         result = subprocess.run([sys.executable, "-c", script, target.as_posix()],
-                                cwd=query["path"][0], capture_output=True, text=True)
+                                cwd=query["path"][0], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), core.digest(core.handoff(first)))
 
@@ -631,7 +631,7 @@ class ProductionTests(Project):
     def test_windows_reparse_point_is_rejected(self):
         from types import SimpleNamespace
         path = self.project / ".session-relay"
-        with mock.patch.object(Path, "lstat", return_value=SimpleNamespace(st_file_attributes=0x400)):
+        with mock.patch.object(Path, "lstat", return_value=SimpleNamespace(st_mode=0o040755, st_file_attributes=0x400)):
             with self.assertRaises(core.RelayError):
                 production.directory(self.project)
 

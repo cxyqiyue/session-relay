@@ -1,5 +1,12 @@
 # 本地验证记录
 
+## P65 Windows 编码修复与 0.2.21 候选（2026-12-31）
+
+- 指定摘要 validate 和 0.2.20 正式 resume 均通过，返回 claimed、current_session_bound=true、hook_event_recorded=false。P64 对应唯一 UI 收据 sent-observed、manual_send_required=false、rendered-pinned-prompt，三个可见设置类别通过；本代状态已 claimed，没有伪造 hooks 或终止证明。
+- 真实 verify 52956503441 失败注释定位到 Windows/Python 3.13 的 cp1252 中文输出异常，以及重解析点替身缺少 st_mode。本机 Python 3.15 在 PYTHONUTF8=0、PYTHONIOENCODING=cp1252 下完整断网基线运行 173 项，5 项失败；独立安装器帮助完整 traceback 确认为 UnicodeEncodeError。
+- 审查后修复 CLI 与独立安装器的 UTF-8 标准流，测试显式 UTF-8 解码并强制旧编码复现，补齐重解析点替身。相同 cp1252 条件 173 项全部通过（148.491 秒），UTF-8 条件 173 项全部通过（148.596 秒）；PowerShell 离线检查 52 项通过。替身未访问真实 Desktop。
+- 新版本 0.2.21 构建于独立目录，两种 ZIP 和单文件安装器散列已核对并固定到 docs/releases/v0.2.21.sha256。0.2.20 三个冻结资产散列未变；来源、缓存及既有标签未改。候选索引 cached diff --check、preflight --history 通过，无交接、状态或私有诊断入索引。真实远端 CI、发布和两通道下载待后续实际结果。
+
 ## P64 连续两代 UI 确认与正式领取（2026-12-31）
 
 - 指定唯一文件与原摘要校验通过，实际 0.2.20 缓存正式 resume 返回 claimed、current_session_bound=true、hook_event_recorded=false。当前同摘要 transfer.phase=claimed、mode=cooperative，source_ended=false、drain_verified=false。

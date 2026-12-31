@@ -123,8 +123,9 @@ class OnlineInstallerTests(unittest.TestCase):
         standalone = self.root / "standalone.py"
         source = (ROOT / "scripts/install_online.py").read_bytes().replace(b"\r\n", b"\n")
         standalone.write_bytes(source)
+        environment = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
         result = subprocess.run([sys.executable, str(standalone), "--help"], cwd=self.root,
-                                capture_output=True, text=True)
+                                env=environment, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--source", result.stdout)
         self.assertIn("显示帮助并退出", result.stdout)
@@ -308,7 +309,7 @@ class OnlineInstallerTests(unittest.TestCase):
             fetch, calls = self.fetcher()
             completed = []
             def runner(command, **kwargs):
-                result = subprocess.run(command, capture_output=True, text=True, **kwargs)
+                result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", **kwargs)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 completed.append(json.loads(result.stdout))
                 return result

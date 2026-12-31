@@ -1,6 +1,6 @@
 # 会话交接
 
-面向 **Codex Desktop** 的本地自动交接插件，开发者 **cxyqiyue**，当前候选 **0.2.20**。Windows 增强版在观察步数、单次输入量或压缩条件达到阈值后，请当前助手保存真实进度，校验通过后向新会话发送一次固定项目与摘要的接续任务。新会话领取当前交接代际，旧会话结束项目工作。
+面向 **Codex Desktop** 的本地自动交接插件，开发者 **cxyqiyue**，当前候选 **0.2.21**。Windows 增强版在观察步数、单次输入量或压缩条件达到阈值后，请当前助手保存真实进度，校验通过后向新会话发送一次固定项目与摘要的接续任务。新会话领取当前交接代际，旧会话结束项目工作。
 
 从干净机器开始请读 [完整安装教程](docs/INSTALLATION.md)。无需 pip 或第三方 Python 库。选择 **codex-local** 包才能获得本地事件命令。macOS 仅提供技能、校验与预填草稿；Windows UI 自动发送需要可访问的 Codex 窗口、明确绑定的项目和两个自动偏好。hooks 通道需要正常审阅和信任；未收到事件时，助手依技能执行交接。其他客户端不在支持范围内。
 
@@ -11,7 +11,7 @@
 ~~~powershell
 python --version
 python scripts/package.py --surface codex-local --output dist/review
-Expand-Archive -LiteralPath dist/review/session-relay-0.2.20-codex-local.zip -DestinationPath dist/review/unpacked
+Expand-Archive -LiteralPath dist/review/session-relay-0.2.21-codex-local.zip -DestinationPath dist/review/unpacked
 python dist/review/unpacked/scripts/install.py --bundle dist/review/unpacked --workspace C:/work --open
 ~~~
 
@@ -20,9 +20,9 @@ python dist/review/unpacked/scripts/install.py --bundle dist/review/unpacked --w
 从 Codex 中的目标任务执行，替换实际插件和项目路径：
 
 ~~~powershell
-python C:/work/.session-relay/plugins/session-relay-0.2.20-codex-local/scripts/relay.py --project C:/work/my-project configure --desktop-workspace C:/work --step-limit 95 --auto-open on --auto-send on
-python C:/work/.session-relay/plugins/session-relay-0.2.20-codex-local/scripts/relay.py --project C:/work/my-project configure --bind-current
-python C:/work/.session-relay/plugins/session-relay-0.2.20-codex-local/scripts/relay.py --project C:/work/my-project status --current
+python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/relay.py --project C:/work/my-project configure --desktop-workspace C:/work --step-limit 95 --auto-open on --auto-send on
+python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/relay.py --project C:/work/my-project configure --bind-current
+python C:/work/.session-relay/plugins/session-relay-0.2.21-codex-local/scripts/relay.py --project C:/work/my-project status --current
 ~~~
 
 自动偏好默认关闭，必须显式启用。绑定单独执行，仅使用宿主提供的当前身份，不生成测试事件。教程包含无命令行安装、双下载通道、校验、真实事件检查、更新与回滚。

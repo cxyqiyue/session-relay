@@ -1,6 +1,7 @@
 """Offline protocol fixtures; none is a Desktop shutdown or cleanup proof."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -319,10 +320,12 @@ class LifecycleTests(unittest.TestCase):
                 lifecycle.guard(self.project, "other")
 
     def test_hook_execution_gate_errors_deny_without_echoing_payload(self):
+        environment = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
         for event in ("PreToolUse", "UserPromptSubmit", "Stop", "PreCompact", "SessionStart"):
             payload = self.event(event, cwd="private-nonexistent-cwd")
             result = subprocess.run([sys.executable, str(ROOT / "scripts/relay.py"), "hook"],
-                                    input=json.dumps(payload), capture_output=True, text=True)
+                                    input=json.dumps(payload), env=environment, capture_output=True,
+                                    text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assert_execution_denied(event, json.loads(result.stdout))
             self.assertNotIn("private-nonexistent", result.stdout + result.stderr)

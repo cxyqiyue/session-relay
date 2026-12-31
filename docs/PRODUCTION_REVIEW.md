@@ -8,6 +8,14 @@
 
 ## 问题清单与验收
 
+### P65 Windows 管道编码与重解析点替身（2026-12-31）
+
+只读核对 main=33633fc0563e4ba365e71dbadc407db1a6b2f5af，v0.2.20 保持原标签。真实 verify 运行 52956503441 的 Windows/Python 3.13 注释暴露两类问题：重解析点测试替身仅有 st_file_attributes，Path.is_symlink 所需 st_mode 缺失；hook 的中文 JSON 和独立安装器中文帮助写入 cp1252 管道时触发 UnicodeEncodeError。完整本机断网回归在 PYTHONUTF8=0、PYTHONIOENCODING=cp1252 条件下运行 173 项，5 项失败，均为中文 hook 输出或安装器帮助编码；这不等同于本机已运行 Python 3.13。当前实机交接唯一 UI 收据 sent-observed、rendered-pinned-prompt，正式 resume 后 claimed；既有连续两代条件继续有效。
+
+实施前方案及自审通过：仅在 CLI 和独立安装器入口明确使用 UTF-8 标准流，保留 StringIO 等无 reconfigure 的嵌入流；所有相关子进程测试明确按 UTF-8 解码，并在现有失败测试中强制旧编码环境，避免 Python 3.15 默认 UTF-8 掩盖问题。补齐重解析点替身的真实目录 st_mode，不降低重解析点拒绝检查。涉及包内文件，准备独立 0.2.21、全新构建目录与固定资产清单，保留 0.2.20 标签、包、来源和缓存。先完成两种本机编码回归及 PowerShell 替身、包和历史检查，再普通推送核对真实四组合 CI；通过后创建新标签并验收四资产和两个下载通道。自动发送、唯一领取、断网守卫、信任设置和发布门禁不改。
+
+本地实施结果：两组完整断网回归各 173 项、PowerShell 52 项和候选索引及历史检查均通过；新版本三资产散列已固定，0.2.20 冻结资产仍一致。源码及包内文档冻结于当前 0.2.21 候选；下一步普通推送并跟进真实 CI。
+
 ### P64 连续两代确认与正式发布前审查（2026-12-31）
 
 按当前真实提示读取项目规则，使用指定原摘要校验唯一交接，再由实际 0.2.20 缓存执行正式 resume，返回 claimed、current_session_bound=true、hook_event_recorded=false。P63 正式结果退出 0、sent-observed；唯一对应 UI 收据为 sent-observed、manual_send_required=false、send_confirmation=rendered-pinned-prompt，三个可见设置类别均已核对。当前同摘要 transfer.phase=claimed、mode=cooperative。P62 正式结果、其唯一 UI 收据及 P63 保存的当时 claimed 白名单快照相互一致，连续两代 UI 确认和目标唯一领取条件已满足。没有生成 hooks 事件，不将本轮称为阈值事件自动触发验收。

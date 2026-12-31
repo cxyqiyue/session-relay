@@ -1,6 +1,6 @@
 {
   "name": "session-relay",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "homepage": "https://blog.qyfy.kdns.fr",
   "repository": "https://github.com/cxyqiyue/session-relay",
   "description": "在本地保存项目进度，检查交接文件，并帮助新会话从上次停下的地方继续。",

@@ -13,7 +13,7 @@ import urllib.request
 from urllib.parse import urlparse
 import zipfile
 
-VERSION = "0.2.20"
+VERSION = "0.2.21"
 REPOSITORY = "cxyqiyue/session-relay"
 MAX_ARCHIVE = 16 * 1024 * 1024
 MAX_FILE = 2 * 1024 * 1024
@@ -219,6 +219,11 @@ class ChineseParser(argparse.ArgumentParser):
 
 
 def main(argv=None):
+    # Standalone copies must use the same UTF-8 command contract as the offline CLI.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8")
     parser = ChineseParser(description="通过 GitHub 直连或 gh-proxy.com 加速下载会话交接插件，校验文件后准备安装。")
     parser.add_argument("--source", choices=["github", "gh-proxy"], help="明确选择下载通道；省略则交互二选一")
     parser.add_argument("--version", default=VERSION, help="指定发布版本，不查询账户或最新版本")
