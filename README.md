@@ -1,97 +1,69 @@
-# session-relay
+# 会话交接
 
-本地会话交接工具：按目标项目规则整理、校验 `HANDOFF.md`，在新会话接续。提供通用技能包与 Codex 本地 hooks 增强包。版本 0.1.0；独立项目，不代表官方认证。
+面向 **Codex Desktop** 的本地自动交接插件，开发者 **cxyqiyue**，当前候选 **0.2.20**。Windows 增强版在观察步数、单次输入量或压缩条件达到阈值后，请当前助手保存真实进度，校验通过后向新会话发送一次固定项目与摘要的接续任务。新会话领取当前交接代际，旧会话结束项目工作。
 
-## 两套独立规则
+从干净机器开始请读 [完整安装教程](docs/INSTALLATION.md)。无需 pip 或第三方 Python 库。选择 **codex-local** 包才能获得本地事件命令。macOS 仅提供技能、校验与预填草稿；Windows UI 自动发送需要可访问的 Codex 窗口、明确绑定的项目和两个自动偏好。hooks 通道需要正常审阅和信任；未收到事件时，助手依技能执行交接。其他客户端不在支持范围内。
 
-- [AGENTS.md](AGENTS.md)：用户已有的插件交接需求，原文保留。
-- [DEVELOPMENT.md](DEVELOPMENT.md)：本仓库开发约束：只读检查 → 问题清单 → 整改方案与自审 → 开发验证 → 脱敏后推送；不注入其他项目。
+## 快速开始
 
-## 支持范围
+正式 Release 尚未发布时，从可信源码构建：
 
-| 客户端/流程 | 实现 |
-| --- | --- |
-| Codex Desktop | 技能；可选本地 hooks 近似计数和交接提醒；人工新会话接续 |
-| ChatGPT Desktop | 在支持插件/技能的客户端使用通用包；无本地工具时输出交接文本，用户保存或附加到新会话 |
-| 独立 Codex 线程 | 显式命令，通过官方 App Server 创建一个只读交接审阅线程 |
-| 双端自动切换 UI | 未实现；未发现足以保证跨两端操作的公开接口 |
+~~~powershell
+python --version
+python scripts/package.py --surface codex-local --output dist/review
+Expand-Archive -LiteralPath dist/review/session-relay-0.2.20-codex-local.zip -DestinationPath dist/review/unpacked
+python dist/review/unpacked/scripts/install.py --bundle dist/review/unpacked --workspace C:/work --open
+~~~
 
-95–97 步、180K–200K tokens 是项目保守交接条件，不是官方配额。hooks 仅观察可见事件，无法精确测量剩余上下文。新会话不用于绕过平台配额；不读取私有聊天数据库、不模拟点击、不切换账户。遵循公开接口不代表平台承诺永不触发风控。
+`C:/work` 是示例工作区，须已存在并在 Codex 中打开。安装器只注册来源和打开详情。用户在客户端安装「会话交接」，核对 cxyqiyue 和版本，审阅并信任本地事件命令。不要将开发仓库根目录作为安装来源。
 
-## 克隆后直接运行
+从 Codex 中的目标任务执行，替换实际插件和项目路径：
 
-需要 Python 3.10+，运行时只有标准库；无需密钥文件或修改源码：
+~~~powershell
+python C:/work/.session-relay/plugins/session-relay-0.2.20-codex-local/scripts/relay.py --project C:/work/my-project configure --desktop-workspace C:/work --step-limit 95 --auto-open on --auto-send on
+python C:/work/.session-relay/plugins/session-relay-0.2.20-codex-local/scripts/relay.py --project C:/work/my-project configure --bind-current
+python C:/work/.session-relay/plugins/session-relay-0.2.20-codex-local/scripts/relay.py --project C:/work/my-project status --current
+~~~
 
-```sh
-git clone https://github.com/cxyqiyue/session-relay.git
-cd session-relay
-python scripts/relay.py --help
-python -m unittest discover -s tests -v
-```
+自动偏好默认关闭，必须显式启用。绑定单独执行，仅使用宿主提供的当前身份，不生成测试事件。教程包含无命令行安装、双下载通道、校验、真实事件检查、更新与回滚。
 
-可选 `python -m pip install .` 安装 `session-relay` 命令；pip 会安装标准构建依赖。直接脚本方式不需要构建依赖。Windows 可将 `python` 换成 `py -3`；hooks 所在环境须有可用的 `python` 命令。
+## 交接流程
 
-## 交接与接续
+默认 95 步为已观察的模型完成与工具完成事件近似计数，不是服务限额。宿主报告单次已完成请求输入量达到 180000，或收到 PreCompact 时，也会要求交接。输入量不跨请求累加。同一身份在工作区绑定前的可核实步数包含在 effective_steps，不再手工相加。
 
-让助手遵守目标项目的 `AGENTS.md`，用真实信息填写项目根目录的 `HANDOFF.md`：
+助手在项目根目录保存 HANDOFF.md，恰好依次包含以下五个二级标题及真实正文：
 
-```markdown
+~~~markdown
 ## 当前总目标与验收标准
 ## 已完成改动清单
 ## 已运行验证与真实结果
 ## 未完成事项与下一步第一条指令
 ## 关键约束与已排雷结论
-```
+~~~
 
-在本仓库目录执行，把 `TARGET_PROJECT` 替换为已有目标目录：
+文件更新且五节和隐私校验通过后，助手按技能执行 desktop --open --automatic；Stop 也可调用同一入口。两条通道均要求项目已绑定且两个自动选项都开启，已有预留不会再次发送。源先持久封存，发送前预留一次派发。新提示固定项目、唯一文件、规范化摘要和公开交接代际。目标通过正式 resume 命令或正常 UserPromptSubmit 唯一领取后继续，不把私密凭证放进 URL。
 
-```sh
-python scripts/relay.py --project TARGET_PROJECT validate
-python scripts/relay.py --project TARGET_PROJECT prompt
-```
+Windows 适配器检查 Codex 产品、唯一窗口、源草稿、完整提示及可见模型与推理、权限和其他输入区设置，通过可访问控件发送一次。不使用剪贴板、坐标或模拟回车。可见设置一致不代表隐藏设置复制。失败或不确定时保留草稿与状态，禁止盲重试。
 
-`prompt` 在终端输出完整交接，供用户人工粘贴，请使用私密终端。已有草稿可通过 `write --input DRAFT.md` 校验后原子写入。工具不会生成虚构工作总结，也不自动复制剪贴板或上传交接。敏感内容检查只报告类型和行号，不回显命中值。
+这是协作停止：源交接后结束项目工作，受支持的 hooks 拒绝旧源继续；插件不会强退客户端，也不保证已经运行的后台任务退出。旧严格协议状态保持原语义，不能转换或删除来绕过检查。实机结果与离线替身分别记录在 [验证记录](docs/VALIDATION.md)。
 
-新建 Desktop 会话，发送 `阅读 HANDOFF.md 继续执行`。ChatGPT 无本地项目访问能力时，必须附加/粘贴交接内容并按需提供关键文件，不能只发本地文件名。目标项目也应忽略 `HANDOFF.md` 和 `.session-relay/`；工具不擅自修改其他项目的 Git 配置。
+## 数据与开发
 
-## 打包与安装
+插件不请求上游 API，不查询账户、模型或线程，不启动 App Server，不读取聊天库、登录材料或剪贴板。唯一联网安装功能是用户主动执行的固定 Release 下载器。HANDOFF.md 和 .session-relay/ 只留本地，不暂存或发布。
 
-```sh
-python scripts/package.py --surface portable
-python scripts/package.py --surface codex-local
-```
-
-ZIP 位于忽略的 `dist/`，根目录有 `plugin.json`；解压即可直接运行 `python scripts/relay.py`。通用包只含技能和工具，不含 hooks 或 Codex 专有字段；增强包额外含 hooks，仅供 Codex Desktop 本地手动安装，不适用于公共目录提交。
-
-Codex Desktop 支持本地插件时，在其安装界面选择解压目录并按提示审阅/信任。支持本地 marketplace 的版本也可使用 `.agents/plugins/marketplace.json`，仓库本身默认只启用技能。ChatGPT 的插件入口、账号资格、目录审核和侧载支持由实际客户端决定；本项目不承诺 ZIP 可直接侧载。无入口时使用手动交接。
-
-增强 hooks 源位于 `integrations/codex/hooks.json`，打包时才进入 `hooks/`，避免通用源码目录被自动发现为含 hooks 插件。hooks 统计完成的模型请求和工具调用；达到默认 95 次或 `PreCompact` 时提醒，`Stop` 最多请求一次补齐交接。可用环境变量 `SESSION_RELAY_STEP_LIMIT` 调整。仅对提供稳定事件 ID 的投递去重；缺少 ID 的重投可能保守多计。不读取 transcript，不在 hook 中发起模型请求或阻止宿主压缩。
-
-状态目录只含会话标识散列、计数和交接收据，不含正文。删除状态会重置去重与重复创建保护；须先核对已产生线程。Windows 目录权限继承项目目录。
-
-## 可选：创建独立 Codex 线程
-
-先按官方方式安装、登录 Codex CLI。本项目不读取或复制凭据：
-
-```sh
-python scripts/relay.py doctor
-python scripts/relay.py --project TARGET_PROJECT start --confirm-send --timeout 90
-```
-
-`doctor` 仅初始化握手，不发送交接或模型请求。`start --confirm-send` 才授权一次正常模型调用，可能计入正常用量：创建只读线程，发送校验后的完整交接，要求只读审阅接续计划。它不会自动继续修改项目或切换 Desktop UI。
-
-不自动审批服务端交互、不自动重试、不无限转交。失败/超时保留 `.session-relay/receipt-*.json`；不确定状态应先核对线程，再人工决定是否恢复。只读沙箱仍由安装的官方 Codex 及本机环境实现。
-
-## 发布前验证
-
-```sh
-python -m unittest discover -s tests -v
-python scripts/package.py --surface portable
-python scripts/package.py --surface codex-local
+~~~powershell
+python tests/run_offline.py
+pwsh -NoProfile -NonInteractive -File tests/test_windows_ui.ps1
 python scripts/relay.py preflight --history
-git diff --cached --check
-```
+~~~
 
-先明确暂存待发布源码，再运行 `preflight`：它检查整个 Git 索引，`--history` 追加全部可达提交；工作区未暂存修改不在扫描范围。拒绝真实 `HANDOFF.md`（含嵌套/大小写变体）、状态、明显凭据、个人 home 路径和未经审查的二进制/符号链接。启发式扫描不能替代人工审查；历史问题阻断发布，不自动改写历史。打包白名单与忽略规则同时排除交接文件，源码仍可正常部署。
+只读核对实际来源、缓存和当前事件：
 
-审查过程：[整改记录](docs/REVIEW.md)；能力依据：[兼容说明](docs/COMPATIBILITY.md)；实际结果：[验证记录](docs/VALIDATION.md)。
+~~~powershell
+python -B scripts/review_desktop.py --project TARGET_PROJECT --cache-root CACHE_ROOT
+python -B scripts/review_desktop.py --marketplace-root MARKET_ROOT --cache-root CACHE_ROOT --also-check-root OTHER_ROOT
+~~~
+
+CACHE_ROOT 指向实际 session-relay 缓存下包含版本目录的位置；OTHER_ROOT 仅填写已知旧市场根，不扫描其他项目。完整清单和运行字节一致才能核实副本，页面版本、安装成功和历史计数不能代替当前事件投递。规则见 [开发约束](DEVELOPMENT.md)，能力见 [兼容说明](docs/COMPATIBILITY.md)，自审见 [生产复审](docs/PRODUCTION_REVIEW.md)。
+
+自动接续不强制依赖 hooks。未收到真实事件时，助手按技能和项目规则统计可见步骤，保存并校验五节交接后执行 desktop --open --automatic；目标依固定提示自动执行 resume 命令领取当前代际后继续，无需用户再次粘贴或批准。是否实机完成以真实发送、新身份领取及任务继续为准。

@@ -1,3 +1,4 @@
-"""Local, explicit session handoffs over documented interfaces."""
+"""通过公开接口在本地保存和接续项目进度。"""
 
-__version__ = "0.1.0"
+__version__ = "0.2.20"
+__author__ = "cxyqiyue"

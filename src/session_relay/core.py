@@ -33,6 +33,14 @@ class RelayError(Exception):
     """Safe-to-display failure without echoing private content."""
 
 
+def linklike(path):
+    """Include Windows junctions/reparse points, even on Python 3.10."""
+    try:
+        return path.is_symlink() or bool(getattr(path.lstat(), "st_file_attributes", 0) & 0x400)
+    except FileNotFoundError:
+        return False
+
+
 def findings(text):
     """Return rule and line only. Never return secret excerpts."""
     return sorted({(name, text.count("\n", 0, match.start()) + 1)
@@ -41,28 +49,32 @@ def findings(text):
 
 def read_text(path):
     try:
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_TEXT:
-            raise RelayError("Expected a regular UTF-8 file no larger than 1 MiB.")
-        return path.read_text(encoding="utf-8-sig")
+        if linklike(path) or not path.is_file() or path.stat().st_size > MAX_TEXT:
+            raise RelayError("请提供不超过 1 MiB 的普通 UTF-8 文件。")
+        with path.open("rb") as stream:
+            data = stream.read(MAX_TEXT + 1)
+        if len(data) > MAX_TEXT:
+            raise RelayError("读取期间文件大小超过 1 MiB。")
+        return data.decode("utf-8-sig").replace("\r\n", "\n")
     except (OSError, UnicodeError) as exc:
-        raise RelayError("Cannot read the UTF-8 input file.") from exc
+        raise RelayError("无法读取 UTF-8 输入文件。") from exc
 
 
 def validate(text):
     if len(text.encode("utf-8")) > MAX_TEXT:
-        raise RelayError("Handoff exceeds 1 MiB.")
+        raise RelayError("交接文件超过 1 MiB。")
     issues = findings(text)
     if issues:
-        raise RelayError("Privacy check failed: " + ", ".join(f"{rule} at line {line}" for rule, line in issues))
+        raise RelayError("隐私检查未通过。" + ", ".join(f"第 {line} 行（{rule}）" for rule, line in issues))
     headings = list(re.finditer(r"(?m)^##\s+(.+?)\s*$", text))
     titles = [m.group(1) for m in headings]
     if titles != list(SECTIONS):
-        raise RelayError("Handoff must contain exactly the five required level-two headings in order.")
+        raise RelayError("交接文件必须按规定顺序包含五个二级标题。")
     for i, heading in enumerate(headings):
         end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
         body = text[heading.end():end].strip()
         if not body or re.fullmatch(r"(?is)(?:TODO|TBD|待填写|待补充|\.\.\.|<[^>]+>)[.!。]?", body):
-            raise RelayError(f"Empty or placeholder section: {SECTIONS[i]}")
+            raise RelayError(f"该节为空或只有占位内容，请补充「{SECTIONS[i]}」。")
     return text
 
 
@@ -82,15 +94,15 @@ def digest(text):
 
 def state_dir(project):
     path = project / ".session-relay"
-    if path.is_symlink():
-        raise RelayError("Refusing a symbolic-link state directory.")
+    if linklike(path):
+        raise RelayError("状态目录不能是符号链接。")
     path.mkdir(mode=0o700, parents=False, exist_ok=True)
     return path
 
 
 def atomic_write(path, text):
-    if path.is_symlink():
-        raise RelayError("Refusing to replace a symbolic link.")
+    if linklike(path):
+        raise RelayError("不能替换符号链接。")
     fd, tmp = tempfile.mkstemp(prefix=".relay-", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
@@ -106,8 +118,8 @@ def atomic_write(path, text):
 @contextmanager
 def locked(path, timeout=2.0):
     """OS-released file lock; a crashed process cannot leave a stale lock."""
-    if path.is_symlink():
-        raise RelayError("Refusing a symbolic-link lock.")
+    if linklike(path):
+        raise RelayError("锁文件不能是符号链接。")
     stream = path.open("a+b")
     try:
         stream.seek(0, 2)
@@ -127,7 +139,7 @@ def locked(path, timeout=2.0):
                 break
             except OSError:
                 if time.monotonic() >= deadline:
-                    raise RelayError("Local state is busy; no changes made.")
+                    raise RelayError("本地状态正被占用，本次未作更改。")
                 time.sleep(0.02)
         try:
             yield
@@ -152,7 +164,7 @@ def load_json(path, default):
             raise ValueError
         return result
     except (ValueError, RelayError) as exc:
-        raise RelayError("Local state is invalid; inspect it before retrying.") from exc
+        raise RelayError("本地状态无效，请检查后再试。") from exc
 
 
 def save_json(path, value):

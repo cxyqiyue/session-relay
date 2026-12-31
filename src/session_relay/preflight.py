@@ -1,13 +1,19 @@
 """Fail-closed publication checks of Git index and reachable history."""
+import os
 import subprocess
 
 from .core import RelayError, findings
 
 
 def git(project, *args):
-    result = subprocess.run(["git", "-C", str(project), *args], capture_output=True, check=False)
+    try:
+        environment = {**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+        result = subprocess.run(["git", "-C", str(project), *args], capture_output=True,
+                                check=False, timeout=30, env=environment)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RelayError("发布检查超时，请稍后再试。") from exc
     if result.returncode:
-        raise RelayError("A Git publication check failed. Check repository access and status.")
+        raise RelayError("发布检查失败，请检查仓库状态和访问权限。")
     return result.stdout
 
 
@@ -25,16 +31,16 @@ def check(project, history=False):
 
     def inspect(path, oid, mode, location):
         if forbidden(path):
-            issues.append(f"{location}: forbidden private/runtime file: {path}")
+            issues.append(f"{location}: 禁止发布的私有文件或运行记录 {path}")
         if mode not in {"100644", "100755"}:
-            issues.append(f"{location}: symlinks and submodules require separate review: {path}")
+            issues.append(f"{location}: 链接和子模块需要单独审阅 {path}")
             return
         if oid in checked:
             return
         checked.add(oid)
         size = int(git(project, "cat-file", "-s", oid))
         if size > 2 * 1024 * 1024:
-            issues.append(f"{location}: file exceeds automatic review limit: {path}")
+            issues.append(f"{location}: 文件超过自动检查大小上限 {path}")
             return
         data = git(project, "cat-file", "blob", oid)
         try:
@@ -42,7 +48,7 @@ def check(project, history=False):
             if "\0" in text:
                 raise UnicodeError
         except UnicodeError:
-            issues.append(f"{location}: binary/non-UTF-8 file requires separate review: {path}")
+            issues.append(f"{location}: 二进制或非 UTF-8 文件需要单独审阅 {path}")
             return
         for rule, line in findings(text):
             issues.append(f"{location}: {path}:{line}: {rule}")
@@ -54,7 +60,7 @@ def check(project, history=False):
         mode, oid, stage = metadata.decode("ascii").split()
         path = filename.decode("utf-8")
         if stage != "0":
-            issues.append("index: unresolved merge conflict")
+            issues.append("暂存区有尚未解决的合并冲突")
         inspect(path, oid, mode, "index")
     if history:
         revisions = git(project, "rev-list", "--all").decode("ascii").splitlines()

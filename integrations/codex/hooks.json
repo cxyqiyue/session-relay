@@ -1,8 +1,0 @@
-{
-  "hooks": {
-    "PostModelRequest": [{"hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/scripts/relay.py\" hook", "timeout": 5}]}],
-    "PostToolUse": [{"hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/scripts/relay.py\" hook", "timeout": 5}]}],
-    "Stop": [{"hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/scripts/relay.py\" hook", "timeout": 5}]}],
-    "PreCompact": [{"hooks": [{"type": "command", "command": "python \"${PLUGIN_ROOT}/scripts/relay.py\" hook", "timeout": 5}]}]
-  }
-}

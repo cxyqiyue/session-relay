@@ -1,23 +1,21 @@
-# Session Relay 插件包
+# 会话交接 0.2.20
 
-这是独立项目的本地交接技能与工具，不是官方认证插件。
+安装后在「已安装」核对版本与开发者 cxyqiyue。仅支持 Codex Desktop。Windows 增强版在阈值达到后让当前助手保存真实五节交接，校验通过后自动发送一次固定项目与摘要的接续任务。目标领取当前代际后继续，旧会话结束项目工作。
 
-需要 Python 3.10+。解压后在当前目录运行：
+从零构建、校验、安装、客户端信任、项目配置、事件验收、更新与回滚见 [完整教程](docs/INSTALLATION.md)。运行需 Python 3.10+ 标准库，无需 pip。选择 codex-local 包，正常安装并审阅本地 hooks，两个自动偏好默认关闭。
 
-```sh
-python scripts/relay.py --help
-python scripts/relay.py --project TARGET_PROJECT validate
-python scripts/relay.py --project TARGET_PROJECT prompt
-```
+~~~powershell
+python PLUGIN_DIR/scripts/relay.py --project TARGET_PROJECT configure --desktop-workspace TARGET_WORKSPACE --step-limit 95 --auto-open on --auto-send on
+python PLUGIN_DIR/scripts/relay.py --project TARGET_PROJECT configure --bind-current
+python PLUGIN_DIR/scripts/relay.py --project TARGET_PROJECT status --current
+~~~
 
-先按目标项目规则填写完整的五节 HANDOFF.md，工具只校验真实内容，不替你编造总结。`prompt` 会向私密终端输出完整交接，由用户在新会话粘贴；ChatGPT 可能需要用户附加文件及关键源码。
+请替换实际路径。绑定命令在 Codex 任务中单独运行，仅使用宿主提供的身份。effective_steps 已包含可补计工作区步数。版本号和历史计数不证明当前 hooks 已投递，检查 observed_events 和正常任务前后变化。
 
-portable 包只有通用技能与辅助工具。codex-local 包额外含 hooks，只供支持本地插件的 Codex Desktop 手动安装并正常审阅信任，不可作为公共目录通用包提交。ChatGPT 的安装入口和账号资格依实际客户端，不能假定支持 ZIP 侧载。
+交接五节依次为：当前总目标与验收标准、已完成改动清单、已运行验证与真实结果、未完成事项与下一步第一条指令、关键约束与已排雷结论，均用二级标题。HANDOFF.md 和 .session-relay/ 保留本地，禁止发布。
 
-hooks 只累计可见模型/工具事件并提醒，不精确测量上下文，默认 95 次观察事件；无稳定事件 ID 时重投可能多计。环境变量 SESSION_RELAY_STEP_LIMIT 可调整阈值。hooks 不读取对话或发起新模型调用。
+Windows 发送需要唯一可访问 Codex 窗口、源无草稿，精确匹配提示并核对可见设置。失败或不确定不自动重发。macOS 仅支持校验与预填草稿。源协作停止不等于后台任务全部终止，也不能保证复制隐藏设置。详见 [兼容说明](docs/COMPATIBILITY.md)。
 
-可选的 `doctor` 仅做官方 Codex App Server 初始化；`start --confirm-send` 才显式发送交接并启动一次只读审阅，可能产生正常用量。不切换 Desktop 界面，不自动继续开发，不绕过限额。独立线程可在对应项目目录用官方 `codex resume THREAD_ID` 打开 CLI 接续。
+插件不调用上游探针，不读取聊天库、登录材料或剪贴板，不自动安装或更改 trust。独立下载器只在主动执行时使用选定的固定 Release 通道。
 
-目标项目应忽略 HANDOFF.md 和 .session-relay/；这些只在本地保存。失败收据须人工核对，不能盲目删除重试。隐私扫描是启发式的，粘贴和发送前仍须检查内容。
-
-能力说明及官方来源见 [COMPATIBILITY.md](docs/COMPATIBILITY.md)。完整源码、测试、开发流程和验证记录在项目仓库：https://github.com/cxyqiyue/session-relay 。
+0.2.20 的自动接续允许正式 resume 命令直接校验原提示并唯一领取，不要求 UserPromptSubmit 已投递。命令参数、宿主身份要求及无事件时的自动发送流程见包内会话交接技能；不要伪造事件或修改阈值。旧严格状态仍按原语义校验。

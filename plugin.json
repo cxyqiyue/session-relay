@@ -1,7 +1,25 @@
 {
-  "id": "com.github.cxyqiyue.session-relay",
-  "name": "Session Relay",
-  "version": "0.1.0",
-  "description": "Validate local handoffs and resume work using supported client workflows.",
-  "skills": [{"path": "skills/session-relay"}]
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "session-relay",
+  "version": "0.2.20",
+  "homepage": "https://blog.qyfy.kdns.fr",
+  "repository": "https://github.com/cxyqiyue/session-relay",
+  "author": {
+    "name": "cxyqiyue"
+  },
+  "description": "在本地保存项目进度，检查交接文件，并帮助新会话从上次停下的地方继续。",
+  "extensions": {
+    "com.openai": {
+      "skills": "./skills/",
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "会话交接",
+        "shortDescription": "提醒保存进度，校验交接文件，让新会话接着做",
+        "developerName": "cxyqiyue",
+        "category": "Productivity",
+        "websiteURL": "https://blog.qyfy.kdns.fr",
+        "longDescription": "达到项目设定的步数、单次输入量或压缩条件时，提醒当前会话记录目标、改动、验证结果、下一步和注意事项。接续时固定项目、交接文件及摘要。\n\n增强版经正常安装与本地命令信任，明确开启两个自动选项后，可在视窗系统通过可访问控件自动发送一次。新会话领取当前代际，旧会话交接后结束项目工作。默认不开启自动发送。\n\n进度保存在本地，不读取聊天数据库，不代替你更改信任。界面核对仅涵盖可见设置，不保证隐藏设置复制，也不证明后台任务全部退出。失败或结果不确定时保留草稿与状态，不自动重试。\n\n[仓库 ↗](https://github.com/cxyqiyue/session-relay)"
+      }
+    }
+  }
 }

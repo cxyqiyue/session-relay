@@ -1,5 +1,7 @@
 # 首次只读审查与整改方案
 
+> 以下仅为 0.1.0 历史审查，不是当前部署方案。0.2.0 已取消其他客户端及所有上游 API 功能；历史协议/模型验证要求不再执行。当前要求以 PRODUCTION_REVIEW.md、INSTALLATION.md 和 VALIDATION.md 为准。
+
 审查日期：2026-12-30。阶段顺序依据 `DEVELOPMENT.md`，与 `AGENTS.md` 的产品交接规则分别维护。
 
 ## 只读检查结果

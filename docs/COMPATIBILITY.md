@@ -1,22 +1,28 @@
-# 官方能力边界
+# 会话交接：Codex Desktop 能力与边界
 
-核对日期：2026-12-30。格式支持、具体账号可用性和本项目实测是不同事项。官方接口可能随版本改变。
+0.2.20 候选恢复 Windows 界面自动发送，采用协作停止。源保存真实交接后结束项目工作，插件通过支持的本地 hooks 拒绝旧源继续。它不强退客户端，不证明源永久终止，也不清退已启动的后台任务。
 
-| 能力 | 官方文档 | 本项目边界 |
-| --- | --- | --- |
-| portable 插件和 skills | 两端支持 portable 格式；实际入口由客户端和账号决定 | 纯技能包；无本地文件工具时仅返回交接文本 |
-| hooks | 仅 Codex Desktop 手动安装；含 hooks 不符合公共目录收录条件 | 独立本地增强包，不自动设置 trusted |
-| 新线程 | App Server 支持 stdio、thread/start、turn/start、turn/completed | 显式单次只读审阅，无监听端口；不切换 Desktop UI |
-| 两端自动切换界面 | 没有足够公开证据保证 | 人工新建会话和粘贴/附加交接，不用私有接口补齐 |
-| token/限额 | 请求 usage 不等于当前完整上下文占用 | 仅按可观察事件计数；不把阈值描述为官方硬限额 |
+| 环境 | 支持范围 |
+| --- | --- |
+| Windows Codex Desktop + codex-local | 显式开启两个自动偏好后，依技能或已正常信任的 hooks 执行一次发送 |
+| macOS Codex Desktop | 技能、本地校验和预填草稿；无 UI 自动发送 |
+| portable 包 | 技能与本地命令，无 hooks 自动触发 |
+| 其他客户端 | 不在交付范围 |
 
-官方来源：
+默认 95 步只近似统计宿主提供的完成事件。有稳定标识时去重，缺少标识或超过最近 512 项窗口时可能多计。同一身份明确绑定后可补计工作区原记录。180000 输入预警只看单次成功请求，不跨请求相加；未收到用量不能推断。PreCompact 也触发保存。
 
-- 插件：https://developers.openai.com/plugins/build/plugins.md
-- skills：https://developers.openai.com/plugins/build/skills
-- hooks：https://learn.chatgpt.com/docs/hooks.md
-- App Server：https://learn.chatgpt.com/docs/app-server
-- Codex 插件：https://learn.chatgpt.com/docs/plugins
-- 服务条款：https://openai.com/policies/terms-of-use/
+没有 hooks 事件时，助手按项目规则和技能保守统计可见步骤，保存真实交接并校验后直接调用 desktop --open --automatic，目标通过正式 resume 命令领取。此通道不依赖 Stop 或 UserPromptSubmit，不产生事件计数或未报告的输入用量，也不替代 hooks 实机验收。
 
-上述是能力依据，不是官方背书或零风控保证。结构测试不代表公共目录审核通过，协议替身不代表 Desktop UI 实测。两端界面的自动创建和切换均未承诺已实现。
+八事件为 SessionStart(resume|compact)、UserPromptSubmit、PreToolUse、PostToolUse、PostModelRequest、PreCompact、Stop、SessionEnd。SessionEnd 保持三秒上限，协作发送不等待它。云端编排不会执行本地命令，PreToolUse 也不能覆盖所有工具。
+
+schema 2 交接记录与旧 schema 1 严格记录分别校验。协作模式以项目、文件摘要和当前公开 generation 关联领取，代际不是秘密身份凭证；该协议面向受信任本地工作区，不提供恶意同机用户隔离。私密 token 不进入 URL、交接或诊断。发送前持久预留，失败、崩溃或不确定不重试；并发目标只有一名所有者，迟到回执不能覆盖后代记录。旧严格状态仍等待真实宿主证明，不伪造清退。
+
+Windows 仅选择 ProductName=Codex 的唯一窗口；不改源草稿，不用坐标或 Enter。必须精确匹配完整提示并核对可见模型、推理、权限和其他输入控件。不可读、歧义、设置不符或文件变化均停止。只确认可见设置，隐藏配置无法复制。sent-observed 表示原身份输入框清空，或在输入框重建时独立核对同一窗口、相同设置及关联消息区中新出现的完整固定提示。收据用 send_confirmation 区分两种证据；claimed 才是本地唯一领取。
+
+输入框身份在发送前复制保存，发送后不再读取旧对象的身份。输入框身份变化或不可读、标签变化、隐藏及歧义分别保留固定失败类别；即使新输入框为空，也不能代替原身份确认。
+
+发送前的缺席检查只排除能沿可读祖先链证明属于当前输入框的 Text 回显；输入框外的相同文本、无法证明的关联和不可读身份仍拒绝。桥接超时、返回无效和本地进程不可用分别写固定 send_observation 类别，不保留原始输出或异常，也不表示发送一定没有发生。
+
+插件不访问上游账户、模型或线程接口，不读取聊天库、登录材料或剪贴板。仅用户主动调用独立安装器时下载固定 Release。安装、启用和信任通过正常客户端。完整步骤见 [安装教程](INSTALLATION.md)，替身与实机结果分别见 [验证记录](VALIDATION.md)。
+
+0.2.20 的自动接续允许正式 resume 命令直接校验原提示并唯一领取，不要求 UserPromptSubmit 已投递。命令参数、宿主身份要求及无事件时的自动发送流程见包内会话交接技能；不要伪造事件或修改阈值。旧严格状态仍按原语义校验。

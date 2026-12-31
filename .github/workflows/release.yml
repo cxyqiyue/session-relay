@@ -1,0 +1,117 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python tests/run_offline.py
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/test_windows_ui.ps1
+      - run: python scripts/relay.py preflight --history
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - name: Check release tag
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, 'src')
+          from session_relay import __version__
+          assert os.environ['RELEASE_TAG'] == 'v' + __version__, 'Tag and source version disagree'
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('version=' + __version__ + '\n')
+          PY
+      - run: python scripts/relay.py preflight --history
+      - run: python scripts/package.py --surface portable --output dist/release
+      - run: python scripts/package.py --surface codex-local --output dist/release
+      - name: Check assets
+        working-directory: dist/release
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum --check SHA256SUMS
+          sha256sum --check "../../docs/releases/$RELEASE_TAG.sha256"
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" --verify-tag --title "Session Relay $RELEASE_TAG" --generate-notes \
+            dist/release/session-relay-*-portable.zip \
+            dist/release/session-relay-*-codex-local.zip \
+            dist/release/install_online.py dist/release/SHA256SUMS
+  verify-download:
+    needs: publish
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [github, gh-proxy]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - name: Download and verify the published standalone installer
+        env:
+          RELEASE_VERSION: ${{ needs.publish.outputs.version }}
+          DOWNLOAD_SOURCE: ${{ matrix.source }}
+        run: |
+          python - <<'PY'
+          import hashlib, os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          import install_online as channel
+          source, version = os.environ['DOWNLOAD_SOURCE'], os.environ['RELEASE_VERSION']
+          root = Path(os.environ['RUNNER_TEMP']) / 'relay-bootstrap'
+          root.mkdir()
+          _, _, sums_url = channel.release_urls(version, source)
+          sums, script = root / 'SHA256SUMS', root / 'install_online.py'
+          channel.download(sums_url, sums, 32768, source)
+          expected = channel.checksum(sums.read_text(encoding='utf-8'), script.name)
+          channel.download(sums_url.rsplit('/', 1)[0] + '/' + script.name, script, channel.MAX_FILE, source)
+          assert hashlib.sha256(script.read_bytes()).hexdigest() == expected, 'Installer checksum mismatch'
+          PY
+      - name: Install from the selected public download channel
+        env:
+          RELEASE_VERSION: ${{ needs.publish.outputs.version }}
+          DOWNLOAD_SOURCE: ${{ matrix.source }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/relay-workspace"
+          python "$RUNNER_TEMP/relay-bootstrap/install_online.py" --source "$DOWNLOAD_SOURCE" --version "$RELEASE_VERSION" \
+            --workspace "$RUNNER_TEMP/relay-workspace" --no-open
+          python "$RUNNER_TEMP/relay-workspace/.session-relay/plugins/session-relay-$RELEASE_VERSION-codex-local/scripts/relay.py" \
+            verify --bundle "$RUNNER_TEMP/relay-workspace/.session-relay/plugins/session-relay-$RELEASE_VERSION-codex-local"
