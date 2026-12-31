@@ -1,19 +1,22 @@
 # 会话交接
 
-面向 **Codex Desktop** 的本地自动交接插件，开发者 **cxyqiyue**，当前候选 **0.2.22**。Windows 增强版在观察步数、单次输入量或压缩条件达到阈值后，请当前助手保存真实进度，校验通过后向新会话发送一次固定项目与摘要的接续任务。新会话领取当前交接代际，旧会话结束项目工作。
+面向 **Codex Desktop** 的本地自动交接插件，开发者 **cxyqiyue**，当前正式版本 **0.2.22**。Windows 增强版在观察步数、单次输入量或压缩条件达到阈值后，请当前助手保存真实进度，校验通过后向新会话发送一次固定项目与摘要的接续任务。新会话领取当前交接代际，旧会话结束项目工作。
 
 从干净机器开始请读 [完整安装教程](docs/INSTALLATION.md)。无需 pip 或第三方 Python 库。选择 **codex-local** 包才能获得本地事件命令。macOS 仅提供技能、校验与预填草稿；Windows UI 自动发送需要可访问的 Codex 窗口、明确绑定的项目和两个自动偏好。hooks 通道需要正常审阅和信任；未收到事件时，助手依技能执行交接。其他客户端不在支持范围内。
 
 ## 快速开始
 
-正式 Release 尚未发布时，从可信源码构建：
+[正式发布 v0.2.22](https://github.com/cxyqiyue/session-relay/releases/tag/v0.2.22)：[增强包](https://github.com/cxyqiyue/session-relay/releases/download/v0.2.22/session-relay-0.2.22-codex-local.zip)、[基础包](https://github.com/cxyqiyue/session-relay/releases/download/v0.2.22/session-relay-0.2.22-portable.zip)、[单文件安装器](https://github.com/cxyqiyue/session-relay/releases/download/v0.2.22/install_online.py)、[SHA256SUMS](https://github.com/cxyqiyue/session-relay/releases/download/v0.2.22/SHA256SUMS)。
+
+先建立实际工作区，然后下载并核对安装器：
 
 ~~~powershell
-python --version
-python scripts/package.py --surface codex-local --output dist/review
-Expand-Archive -LiteralPath dist/review/session-relay-0.2.22-codex-local.zip -DestinationPath dist/review/unpacked
-python dist/review/unpacked/scripts/install.py --bundle dist/review/unpacked --workspace C:/work --open
+Invoke-WebRequest -Uri "https://github.com/cxyqiyue/session-relay/releases/download/v0.2.22/install_online.py" -OutFile install_online.py
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath ./install_online.py).Hash.ToLowerInvariant() -ne "47ef75c9da306e9d782c8481bb50c3316095bb8ed6ad17624ff296f0e85827e5") { throw "安装器 SHA256 不符" }
+python install_online.py --source github --version 0.2.22 --workspace C:/work
 ~~~
+
+明确选择代理时，从 [gh-proxy 安装器](https://gh-proxy.com/https://github.com/cxyqiyue/session-relay/releases/download/v0.2.22/install_online.py) 取得脚本，核对相同散列，再把命令的 --source github 换为 --source gh-proxy。下载失败不会自动切换通道。本次独立实际下载与临时安装结果：github=success；gh-proxy=success。纯手动安装、源码构建、客户端信任、项目配置及回滚见 [从零教程](docs/INSTALLATION.md)。
 
 `C:/work` 是示例工作区，须已存在并在 Codex 中打开。安装器只注册来源和打开详情。用户在客户端安装「会话交接」，核对 cxyqiyue 和版本，审阅并信任本地事件命令。不要将开发仓库根目录作为安装来源。
 

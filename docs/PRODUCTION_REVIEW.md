@@ -18,6 +18,9 @@
 
 本机实施结果：cp1252 强制编码环境完整断网回归 173 项通过（132.580 秒），PowerShell 52 项离线替身通过。0.2.22 两包的重复构建及严格清单通过，固定清单已创建；portable 150626 字节，codex-local 155511 字节。0.2.20、0.2.21 既有三资产仍与各自固定清单一致，现有来源和缓存未变。精确 17 路径候选索引及所有可达历史检查通过；UTF-8 干净导出完整回归 173 项通过（127.873 秒），两包、单文件安装器及生成清单均与冻结产物逐字节一致，双包隔离安装及严格清单通过。下一步普通提交推送并核对真实四组合 CI，线上结果不预填。
 
+
+线上收尾结果：受测提交 abe83c8937c2b684b057e2e283ceef61d1050757 的 main 与标签 verify 四组合均通过；release 52961823687 已发布四个完全匹配冻结资产的文件，工作流最终结论 success。独立实际下载及临时工作区安装结果为 github=success；gh-proxy=success；逐项结果见验证记录。不覆盖标签、包、来源或缓存。最终仅补充仓库 README 及两份不入包的审查记录，普通文档提交推送并核对远端。
+
 ### P65 Windows 管道编码与重解析点替身（2026-12-31）
 
 只读核对 main=33633fc0563e4ba365e71dbadc407db1a6b2f5af，v0.2.20 保持原标签。真实 verify 运行 52956503441 的 Windows/Python 3.13 注释暴露两类问题：重解析点测试替身仅有 st_file_attributes，Path.is_symlink 所需 st_mode 缺失；hook 的中文 JSON 和独立安装器中文帮助写入 cp1252 管道时触发 UnicodeEncodeError。完整本机断网回归在 PYTHONUTF8=0、PYTHONIOENCODING=cp1252 条件下运行 173 项，5 项失败，均为中文 hook 输出或安装器帮助编码；这不等同于本机已运行 Python 3.13。当前实机交接唯一 UI 收据 sent-observed、rendered-pinned-prompt，正式 resume 后 claimed；既有连续两代条件继续有效。

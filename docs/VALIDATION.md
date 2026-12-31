@@ -9,6 +9,11 @@
 - 精确 17 路径独立候选的 cached diff --check、preflight --history 通过，真实索引保持空；0.2.20、0.2.21 冻结资产复核均通过。两个工作流的新增 Python 散列步骤语法检查通过；真实四组合跨平台散列验收仍待推送后运行。
 - 从独立索引导出的完整源码在 UTF-8 环境运行 173 项断网测试全部通过（127.873 秒）。从该导出构建的两包、单文件安装器和 SHA256SUMS 与冻结产物逐字节相同；portable、codex-local 分别隔离安装并通过 22、23 文件严格清单。真实索引未被独立检查改变。
 
+- 0.2.22 已普通提交推送：main CI 52961534867 四组合全部 success，且每个组合的两包与固定清单一致。注解标签 v0.2.22 对象 182e395e3c129baa18e05dd478e3aa485d5af411，解引用为受测提交 abe83c8937c2b684b057e2e283ceef61d1050757；旧标签保留。
+- 标签 verify 52961823625 全部 success；release 52961823687 的四个 verify、publish 全部 success，最终工作流结论为 success。线上恰有两 ZIP、install_online.py、SHA256SUMS 四资产，大小及 API 提供的 SHA256 与冻结资产一致。发布页：https://github.com/cxyqiyue/session-relay/releases/tag/v0.2.22。
+- Actions 真实下载任务：verify-download (github)=success；verify-download (gh-proxy)=success。本机额外独立实际下载验收：github=success；gh-proxy=success。每个成功通道均独立取得四资产、核对固定散列、检查两包完整布局，并执行从该通道下载的单文件安装器，在全新临时工作区注册，最后用已部署 CLI 核对 23 文件严格清单；没有打开客户端、代改信任或自动回退。
+
+
 ## P65 Windows 编码修复与 0.2.21 候选（2026-12-31）
 
 - 指定摘要 validate 和 0.2.20 正式 resume 均通过，返回 claimed、current_session_bound=true、hook_event_recorded=false。P64 对应唯一 UI 收据 sent-observed、manual_send_required=false、rendered-pinned-prompt，三个可见设置类别通过；本代状态已 claimed，没有伪造 hooks 或终止证明。
